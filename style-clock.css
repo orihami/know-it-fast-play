@@ -1,0 +1,292 @@
+/* KNOW IT FAST. — 対局時計の版(2026-11-21)。body.ui-clock のときだけ効く。いつもの見た目(style.css)はそのまま。
+   方針: 色は「自分=オレンジ・相手=水色・赤(残りわずか/ちがう)」に絞る。グラデーション・影・大きな角丸・絵文字はやめる。
+   字は日本語 Zen Kaku Gothic New、数字は幅のそろう Barlow Condensed。 */
+body.ui-clock {
+  --k-bg: #0b0b0c; --k-off: #151517; --k-off2: #1c1c1f; --k-line: #2a2a2e; --k-text: #f4f2ee; --k-dim: #8a8781; --k-mute: #3d3c39;
+  --k-p0: #ff6a2b; --k-p0ink: #1a0a03; --k-p1: #33c3ff; --k-p1ink: #02131b;
+  --k-ok: #3ddc84; --k-ng: #ff4d5e; --k-low: #e2261c;
+  --k-num: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --k-jp: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  background: var(--k-bg);
+  font-family: var(--k-jp);
+  color: var(--k-text);
+}
+body.ui-clock .ver { display: none; }
+body.ui-clock button:focus-visible, body.ui-clock input:focus-visible, body.ui-clock summary:focus-visible { outline: 2px solid var(--k-text); outline-offset: 2px; }
+body.ui-clock ::selection { background: #ffffff40; }
+body.ui-clock .ico { display: inline-block; vertical-align: -4px; flex: none; }
+
+/* ---- 共通の部品 ---- */
+body.ui-clock .card { background: var(--k-off); border: 0; border-radius: 4px; box-shadow: none; }
+body.ui-clock .lbl { color: var(--k-dim); letter-spacing: 0.14em; font-weight: 700; }
+body.ui-clock .chip { background: transparent; border: 1px solid var(--k-line); border-radius: 3px; color: var(--k-text); font-weight: 700; }
+body.ui-clock .chip.on { background: var(--k-text); color: var(--k-bg); border-color: var(--k-text); }
+body.ui-clock .big { background: var(--k-p0); color: var(--k-p0ink); border-radius: 4px; box-shadow: none; font-weight: 900; }
+body.ui-clock .big.alt { background: transparent; color: var(--k-text); border: 1px solid var(--k-line); box-shadow: none; }
+body.ui-clock .back { color: var(--k-dim); }
+body.ui-clock h2 { font-weight: 900; letter-spacing: 0.04em; }
+body.ui-clock .note { color: var(--k-dim); }
+body.ui-clock .warn { color: var(--k-p0); }
+body.ui-clock .toast { background: var(--k-text); color: var(--k-bg); border-radius: 3px; font-weight: 700; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---- ホーム ---- */
+body.ui-clock #app:has(.khome) { max-width: 560px; }
+.khome { display: flex; flex-direction: column; gap: 18px; padding: 9vh 4px 40px; }
+.kh-kicker { margin: 0; font: 700 12px var(--k-jp); letter-spacing: 0.3em; color: var(--k-dim); }
+.klogo { margin: 0; font: 700 clamp(84px, 25vw, 156px)/0.84 var(--k-num); letter-spacing: -0.005em; text-transform: uppercase; }
+.klogo i { font-style: normal; color: var(--k-p0); }
+.ktag { margin: 0 0 18px; font: 900 19px var(--k-jp); letter-spacing: 0.06em; }
+.kh-acts { display: flex; flex-direction: column; gap: 8px; }
+.kbig { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 16px; align-items: baseline; text-align: left; width: 100%; padding: 18px 18px; border: 1px solid var(--k-line); border-radius: 4px; background: transparent; color: var(--k-text); transition: transform 0.08s, background 0.15s; }
+.kbig:active { transform: scale(0.98); }
+.kbig .kn { grid-row: 1 / 3; font: 600 15px var(--k-num); letter-spacing: 0.1em; color: var(--k-p0); }
+.kbig b { font: 900 21px var(--k-jp); letter-spacing: 0.04em; }
+.kbig small { font: 500 13px var(--k-jp); color: var(--k-dim); }
+.kh-acts .kbig:first-child { background: var(--k-p0); border-color: var(--k-p0); color: var(--k-p0ink); }
+.kh-acts .kbig:first-child .kn, .kh-acts .kbig:first-child small { color: var(--k-p0ink); opacity: 0.7; }
+.krules { margin-top: 14px; border-top: 1px solid var(--k-line); padding-top: 14px; color: #cfcbc4; font-size: 14px; line-height: 1.85; }
+.krules summary { cursor: pointer; font-weight: 700; color: var(--k-text); }
+.krules ol { padding-left: 1.3em; }
+.kver { font: 500 11px var(--k-num); letter-spacing: 0.1em; color: var(--k-mute); }
+.kui { display: flex; align-items: center; gap: 6px; font: 700 12px var(--k-jp); letter-spacing: 0.1em; color: var(--k-dim); }
+.kui button { padding: 6px 10px; border: 1px solid var(--k-line); border-radius: 3px; background: transparent; color: var(--k-dim); font: 700 12px var(--k-jp); }
+.kui button.on { background: var(--k-text); color: var(--k-bg); border-color: var(--k-text); }
+/* いつもの見た目のホームに出す「新しい見た目を試す」 */
+.uitry { margin-top: 18px; }
+
+/* ---- 設定(ローカル・部屋) ---- */
+body.ui-clock .names input, body.ui-clock .field input, body.ui-clock .join input { background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 3px; box-shadow: none; color: var(--k-text); }
+body.ui-clock .names input:focus, body.ui-clock .field input:focus, body.ui-clock .join input:focus { border-color: var(--k-text); box-shadow: none; }
+body.ui-clock .names .p0 span { color: var(--k-p0); } body.ui-clock .names .p1 span { color: var(--k-p1); }
+body.ui-clock .names .p0 input { border-left: 3px solid var(--k-p0); } body.ui-clock .names .p1 input { border-left: 3px solid var(--k-p1); }
+body.ui-clock .names .p0 input:focus, body.ui-clock .names .p1 input:focus { box-shadow: none; }
+body.ui-clock .gcard .picked { color: var(--k-text); font-weight: 900; }
+body.ui-clock .gcard .gopen { background: transparent; border: 1px solid var(--k-line); border-radius: 3px; }
+body.ui-clock .seg { background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 4px; }
+body.ui-clock .seg button { border-radius: 2px; color: var(--k-dim); }
+body.ui-clock .seg button.on { background: var(--k-text); color: var(--k-bg); box-shadow: none; }
+body.ui-clock .seg.times b { font: 600 19px var(--k-num); letter-spacing: 0.04em; }
+body.ui-clock .micprep { border: 0; border-left: 3px solid var(--k-mute); }
+body.ui-clock .micprep.ok, body.ui-clock .micprep.text { border-left-color: var(--k-ok); }
+body.ui-clock .micprep.error { border-left-color: var(--k-ng); }
+body.ui-clock .micprep.checking, body.ui-clock .micprep.none { border-left-color: var(--k-p0); }
+body.ui-clock .mp-state { color: var(--k-text); }
+body.ui-clock .micprep.ok .mp-state, body.ui-clock .micprep.text .mp-state { color: var(--k-ok); }
+body.ui-clock .micprep.error .mp-state { color: var(--k-ng); }
+body.ui-clock .mp-heard { color: var(--k-text); }
+body.ui-clock .startbar { background: var(--k-bg); border-top: 1px solid var(--k-line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ui-clock .big.start { background: var(--k-p0); color: var(--k-p0ink); box-shadow: none; border-radius: 4px; font-weight: 900; letter-spacing: 0.08em; }
+body.ui-clock .startbar .big.start:disabled { background: var(--k-off2); color: var(--k-dim); border: 0; }
+body.ui-clock .sb-wait { color: var(--k-text); }
+/* オンラインの入口と部屋 */
+body.ui-clock .code b { font: 600 34px var(--k-num); letter-spacing: 0.18em; }
+body.ui-clock .seat { background: var(--k-off); border: 0; border-top: 3px solid var(--k-mute); border-radius: 4px; box-shadow: none; }
+body.ui-clock .seat.p0 { border-top-color: var(--k-p0); } body.ui-clock .seat.p1 { border-top-color: var(--k-p1); }
+body.ui-clock .seat.me { box-shadow: inset 0 0 0 1px var(--k-text); }
+body.ui-clock .seat .rdy { color: var(--k-dim); } body.ui-clock .seat .rdy.ok { color: var(--k-ok); }
+body.ui-clock .vs { font: 700 18px var(--k-num); letter-spacing: 0.1em; font-style: normal; color: var(--k-mute); }
+body.ui-clock .or::before, body.ui-clock .or::after { background: var(--k-line); }
+
+/* ---- ジャンルの選択パネル: 絵(絵文字)はそのまま残す。札は平らに ---- */
+body.ui-clock .sheet { background: var(--k-bg); }
+body.ui-clock .sh-tools input { background: var(--k-off); border: 1px solid var(--k-line); border-radius: 3px; box-shadow: none; }
+body.ui-clock .sh-tools input:focus { border-color: var(--k-text); box-shadow: none; }
+body.ui-clock .selchip { background: transparent; border: 1px solid var(--k-text); border-radius: 3px; }
+body.ui-clock .selchip .x { color: var(--k-text); }
+body.ui-clock .selchip.fixed { border-color: var(--k-line); }
+body.ui-clock .selclear { border-radius: 3px; border-color: var(--k-line); }
+body.ui-clock .ghead { color: var(--k-dim); letter-spacing: 0.2em; }
+body.ui-clock .genre { background: var(--k-off); border: 1.5px solid transparent; border-radius: 4px; box-shadow: none; }
+body.ui-clock .genre.on { background: var(--k-off2); border-color: var(--k-text); box-shadow: none; }
+body.ui-clock .genre .check { color: var(--k-text); }
+body.ui-clock .genre .newb { background: var(--k-text); color: var(--k-bg); border-radius: 2px; }
+
+/* ---- 対戦: 対局時計 ---- */
+body.ui-clock:has(.kplay) { overflow: hidden; }
+.kplay { position: fixed; inset: 0; z-index: 10; background: #000; }
+.kboard { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+@media (min-aspect-ratio: 1/1) { .kboard { flex-direction: row; } }
+/* いつもの .panel の見た目を打ち消してから、時計の半分として描く */
+body.ui-clock .khalf { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; opacity: 1; background: var(--k-off); color: var(--k-text); overflow: hidden; transition: flex-grow 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s; }
+body.ui-clock .khalf.active { flex-grow: 2.2; }
+body.ui-clock .khalf.p0.active { background: var(--k-p0); color: var(--k-p0ink); }
+body.ui-clock .khalf.p1.active { background: var(--k-p1); color: var(--k-p1ink); }
+body.ui-clock .khalf.low.active { background: var(--k-low); color: #fff; }
+.kplay.face .khalf.flip { transform: rotate(180deg); }
+.kinner { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+
+.kwho { display: flex; align-items: center; gap: 9px; font: 700 15px var(--k-jp); letter-spacing: 0.04em; }
+.khalf:not(.active) .kwho { color: var(--k-dim); }
+.kdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.p0 .kdot { background: var(--k-p0); } .p1 .kdot { background: var(--k-p1); }
+.khalf.active .kdot { background: currentColor; }
+body.ui-clock .kwho .pname { font: inherit; }
+body.ui-clock .kwho .pname small { color: inherit; opacity: 0.7; font-size: 12px; margin-left: 4px; }
+.kstreak { font: 700 12px var(--k-jp); letter-spacing: 0.08em; padding: 2px 7px; border: 1.5px solid currentColor; animation: kstamp 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.khalf:not(.active) .kstreak { color: var(--k-text); }
+.p0:not(.active) .kstreak { border-color: var(--k-p0); color: var(--k-p0); } .p1:not(.active) .kstreak { border-color: var(--k-p1); color: var(--k-p1); }
+.kscore { margin-left: auto; font: 600 15px var(--k-num); letter-spacing: 0.06em; opacity: 0.75; }
+
+/* 時計の数字 */
+body.ui-clock .khalf .clock { all: unset; display: block; font: 600 clamp(64px, 14vh, 150px)/0.86 var(--k-num); font-variant-numeric: tabular-nums; letter-spacing: -0.005em; color: inherit; }
+body.ui-clock .khalf .clock small { font-size: 0.42em; margin-left: 0.04em; opacity: 0.7; }
+body.ui-clock .khalf:not(.active) .clock { color: var(--k-mute); font-size: clamp(46px, 8.5vh, 96px); }
+body.ui-clock .khalf:not(.active) .clock small { display: none; }
+body.ui-clock .khalf.low.active .clock { animation: kbeat 1s infinite; transform-origin: left bottom; }
+@keyframes kbeat { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.06); } 25% { transform: scale(1); } }
+body.ui-clock .khalf .cbar { height: 4px; border-radius: 0; background: rgba(0, 0, 0, 0.18); overflow: hidden; }
+body.ui-clock .khalf .cbar i { background: currentColor; border-radius: 0; opacity: 0.85; }
+body.ui-clock .khalf:not(.active) .cbar { background: var(--k-line); }
+body.ui-clock .khalf:not(.active) .cbar i { background: var(--k-mute); }
+
+/* お題(番の側だけ) */
+.kq { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+body.ui-clock .kq .qbar { height: 3px; background: rgba(0, 0, 0, 0.15); }
+body.ui-clock .kq .qbar i { background: currentColor; opacity: 0.45; }
+.kmeta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 700 12px var(--k-jp); letter-spacing: 0.1em; opacity: 0.85; }
+.klv { font: 700 12px var(--k-num); letter-spacing: 0.1em; padding: 0 6px; border: 1.5px solid currentColor; }
+body.ui-clock .kmeta .qgenre { background: transparent; border: 1.5px solid currentColor; border-radius: 0; color: inherit; font-weight: 700; padding: 0 7px; }
+.kmeta-sub { opacity: 0.75; font-weight: 500; }
+.kmeta .qn { margin-left: auto; }
+.kclue { flex: 1; min-height: 76px; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; overflow-y: auto; } /* 長いお題は上で切れないよう、はみ出すときだけ上からそろえてスクロール(2026-12-02) */
+body.ui-clock .kclue .clue { font: 900 clamp(22px, calc(2.2vh + 1.5vw), 46px)/1.45 var(--k-jp); letter-spacing: 0.01em; color: inherit; text-wrap: balance; }
+body.ui-clock .kclue .clue.phrase { font-size: clamp(30px, calc(3vh + 2vw), 60px); letter-spacing: 0.06em; }
+body.ui-clock .kclue .clue.phrase small { color: inherit; opacity: 0.75; font-size: 15px; font-weight: 700; }
+body.ui-clock .kclue .clue .blank { color: inherit; background: rgba(0, 0, 0, 0.16); padding: 0 0.05em; }
+body.ui-clock .kclue .how { color: inherit; opacity: 0.75; font-size: 13px; }
+body.ui-clock .kclue .qimg { height: min(32vh, 320px); background: rgba(0, 0, 0, 0.2); border: 0; border-radius: 2px; }
+
+/* 答える: 聞いている印(または文字の欄)、その下に大きなパスと「文字で/声で」 */
+.kans { display: flex; flex-direction: column; gap: 8px; }
+.kans.shake { animation: kshake 0.34s; }
+@keyframes kshake { 20% { transform: translateX(-11px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
+.klisten { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 54px; background: rgba(0, 0, 0, 0.14); font: 700 15px var(--k-jp); }
+body.ui-clock .klisten .heard { all: unset; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 16px var(--k-jp); }
+.wave { display: flex; gap: 3px; align-items: center; height: 20px; flex: none; }
+.wave i { width: 3px; height: 4px; background: currentColor; border-radius: 2px; }
+.klisten.listen .wave i { animation: kwave 1s ease-in-out infinite; }
+.wave i:nth-child(2) { animation-delay: 0.15s; } .wave i:nth-child(3) { animation-delay: 0.3s; } .wave i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes kwave { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+.kbtns { display: flex; gap: 8px; }
+.kpass, .ktype { display: flex; align-items: center; justify-content: center; gap: 8px; height: 64px; border: 0; background: rgba(0, 0, 0, 0.16); color: inherit; font: 900 19px var(--k-jp); letter-spacing: 0.06em; touch-action: manipulation; }
+.kpass { flex: 2; } .kpass small { font: 600 17px var(--k-num); opacity: 0.75; letter-spacing: 0.02em; }
+.ktype { flex: 1; font-size: 15px; }
+.kpass:active, .ktype:active { transform: scale(0.97); filter: brightness(1.15); }
+body.ui-clock .kans .typed { min-width: 0; display: flex; gap: 0; }
+body.ui-clock .kans .typed input { flex: 1; min-width: 0; height: 54px; background: rgba(255, 255, 255, 0.9); color: #111; border: 0; border-radius: 0; padding: 0 14px; font: 700 17px var(--k-jp); box-shadow: none; }
+body.ui-clock .kans .typed button { background: rgba(0, 0, 0, 0.82); color: #fff; border-radius: 0; padding: 0 18px; font: 900 15px var(--k-jp); }
+.kwait { padding: 16px 0; font: 700 15px var(--k-jp); opacity: 0.85; }
+body.ui-clock .kwait .heard { all: unset; font-weight: 900; }
+.kfeed { min-height: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+body.ui-clock .kfeed .flash.ng { all: unset; font: 900 14px var(--k-jp); letter-spacing: 0.04em; }
+body.ui-clock .kfeed .flash.ng small { font-weight: 500; opacity: 0.85; }
+body.ui-clock .kfeed .wrongs { color: inherit; opacity: 0.6; font-size: 13px; justify-content: flex-start; }
+
+/* 正解の秒数: 答えた人の側に、はんこのように */
+body.ui-clock .kstamp { all: unset; position: absolute; right: 20px; top: 54px; text-align: right; pointer-events: none; font: 700 clamp(46px, 8vh, 92px)/1 var(--k-num); letter-spacing: -0.01em; transform: rotate(-6deg); animation: khit 1.5s cubic-bezier(0.2, 1, 0.3, 1) forwards; }
+body.ui-clock .kstamp b { display: block; font: 900 clamp(13px, 1.8vh, 17px) var(--k-jp); letter-spacing: 0.24em; margin-bottom: 2px; }
+body.ui-clock .kstamp small { font-size: 0.45em; margin-left: 0.05em; }
+body.ui-clock .kstamp em { display: block; font: 900 15px var(--k-jp); font-style: normal; letter-spacing: 0.06em; margin-top: 4px; }
+body.ui-clock .p0 .kstamp { color: var(--k-p0); } body.ui-clock .p1 .kstamp { color: var(--k-p1); }
+body.ui-clock .khalf.active .kstamp { color: inherit; }
+@keyframes khit { 0% { opacity: 0; transform: rotate(-6deg) scale(1.6); } 10% { opacity: 1; transform: rotate(-6deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: rotate(-6deg) translateY(-8px); } }
+@keyframes kstamp { 0% { transform: scale(1.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* はじまりの数字 */
+.kcount { align-items: flex-start; justify-content: center; }
+body.ui-clock .kcount .count { color: inherit; text-shadow: none; font: 700 clamp(110px, 22vh, 220px)/0.85 var(--k-num); text-align: left; }
+.kcount p { margin: 0; font: 700 15px var(--k-jp); opacity: 0.8; }
+
+.kquit, .kroom { position: fixed; z-index: 12; top: calc(10px + env(safe-area-inset-top)); right: 10px; }
+.kquit { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.28); color: rgba(255, 255, 255, 0.75); }
+.kroom { font: 600 13px var(--k-num); letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.6); background: rgba(0, 0, 0, 0.35); padding: 4px 9px; }
+/* 名前の行がボタンにかからないように */
+.kplay .kboard > .khalf:first-child .kwho { padding-right: 44px; }
+@media (min-aspect-ratio: 1/1) { .kplay .kboard > .khalf:first-child .kwho { padding-right: 0; } .kplay .kboard > .khalf:last-child .kwho { padding-right: 44px; } }
+
+/* ---- 結果 ---- */
+body.ui-clock #app:has(.kresult) { max-width: 720px; padding-top: 0; }
+.kresult { display: flex; flex-direction: column; gap: 3px; padding-bottom: 30px; }
+.kres-head { padding: 34px 22px 26px; }
+.kres-head.p0 { background: var(--k-p0); color: var(--k-p0ink); } .kres-head.p1 { background: var(--k-p1); color: var(--k-p1ink); }
+.kres-lbl { font: 700 13px var(--k-num); letter-spacing: 0.34em; opacity: 0.75; }
+body.ui-clock .kres-head .winner { all: unset; display: block; font: 900 clamp(40px, 12vw, 76px)/1.1 var(--k-jp); letter-spacing: 0.02em; margin: 4px 0 8px; }
+.kres-left { font: 700 16px var(--k-jp); }
+.kres-left b { font: 600 38px var(--k-num); margin: 0 2px; }
+.kres-note { margin: 10px 0 0; font: 500 13px var(--k-jp); opacity: 0.75; }
+.khl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 3px; }
+.khl-i { display: flex; flex-direction: column; gap: 2px; background: var(--k-off); padding: 14px 16px; border-top: 3px solid var(--k-mute); }
+.khl-i.p0 { border-top-color: var(--k-p0); } .khl-i.p1 { border-top-color: var(--k-p1); }
+.khl-t { font: 700 11px var(--k-jp); letter-spacing: 0.16em; color: var(--k-dim); }
+.khl-i b { font: 600 46px/1 var(--k-num); } .khl-i b small { font-size: 0.4em; margin-left: 2px; }
+.khl-a { font: 900 18px var(--k-jp); }
+.khl-w { font: 500 12px var(--k-jp); color: var(--k-dim); }
+.kstats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.kst { background: var(--k-off); padding: 14px 16px; border-left: 3px solid var(--k-mute); }
+.kst.p0 { border-left-color: var(--k-p0); } .kst.p1 { border-left-color: var(--k-p1); }
+.kst > b { font: 900 15px var(--k-jp); }
+.kst dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 8px 0 0; }
+.kst dt { font: 700 10px var(--k-jp); letter-spacing: 0.12em; color: var(--k-dim); }
+.kst dd { margin: 0; font: 600 24px/1.1 var(--k-num); white-space: nowrap; } .kst dd small { font-size: 0.5em; margin-left: 1px; }
+.klog-h { margin: 22px 0 8px !important; color: var(--k-dim) !important; letter-spacing: 0.2em !important; }
+body.ui-clock .kresult .log { max-height: none; gap: 3px; }
+body.ui-clock .kresult .log li { background: var(--k-off); border: 0; border-left: 3px solid var(--k-mute); border-radius: 0; }
+body.ui-clock .kresult .log li.correct { border-left-color: var(--k-ok); }
+body.ui-clock .kresult .log li.pass, body.ui-clock .kresult .log li.timeout, body.ui-clock .kresult .log li.lost { border-left-color: var(--k-ng); }
+.kres-acts { display: flex; gap: 8px; margin-top: 16px; }
+.kres-acts .kbig { display: flex; justify-content: center; padding: 16px; }
+.kres-acts .kbig:first-child { background: var(--k-text); color: var(--k-bg); border-color: var(--k-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.ui-clock *, body.ui-clock *::before, body.ui-clock *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- ならんで見る・オンライン: お題は下の決まった場所。上に時計を2つ並べ、番の人の時計が広がって光る ---- */
+.kfixed { display: flex; flex-direction: column; gap: 3px; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.kclocks { flex: none; height: clamp(150px, 27vh, 250px); display: flex; gap: 3px; }
+.kfixed .khalf { flex: 1 1 0; }
+.kfixed .khalf.active { flex-grow: 1.35; }
+.kfixed .kinner { padding: 14px 16px 14px; gap: 6px; }
+body.ui-clock .kfixed .khalf .clock { font-size: clamp(56px, 11vh, 120px); }
+body.ui-clock .kfixed .khalf:not(.active) .clock { font-size: clamp(38px, 6.5vh, 72px); }
+body.ui-clock .kfixed .kstamp { top: auto; bottom: 12px; right: 12px; font-size: clamp(28px, 4.8vh, 52px); }
+body.ui-clock .kfixed .kstamp b { font-size: 11px; letter-spacing: 0.16em; }
+body.ui-clock .kfixed .kstamp em { font-size: 13px; }
+.kfixed .kwho { font-size: 14px; flex-wrap: wrap; row-gap: 2px; }
+.kfixed .kscore { order: 3; flex-basis: 100%; margin-left: 0; font-size: 13px; }
+/* お題の場所: 位置は動かさず、答える人の色で一面を覆う(本人「問題まで解答者の色が覆うのが分かりやすい」)。時計の光る側とひと続きに見える */
+.kstage { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--k-off); color: var(--k-text); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); transition: background-color 0.25s, color 0.25s; }
+.kstage.p0 { background: var(--k-p0); color: var(--k-p0ink); } .kstage.p1 { background: var(--k-p1); color: var(--k-p1ink); }
+.kstage.low { background: var(--k-low); color: #fff; }
+.kstage .kq { padding-top: 0; }
+body.ui-clock .kstage .kq .qbar i { background: currentColor; opacity: 0.5; }
+/* パスは色の上でも目立つ黒、「文字で/声で」と聞いている印はうすく */
+.kstage .kpass { background: #0b0b0c; color: #fff; }
+.kstage .kpass small { color: #fff; }
+body.ui-clock .kstage .kcount .count { color: inherit; }
+.kfixed .kclocks > .khalf:last-child .kwho { padding-right: 44px; }
+/* 横長(パソコン): 左に時計を縦に2つ、右にお題 */
+@media (min-aspect-ratio: 1/1) {
+  .kfixed { flex-direction: row; }
+  .kclocks { height: auto; width: clamp(260px, 30vw, 420px); flex-direction: column; }
+  .kfixed .kclocks > .khalf:last-child .kwho { padding-right: 0; }
+  .kstage .kmeta { padding-right: 44px; }
+}
+
+/* 画像+レバー: 縦に積むと写真の場所が無くなるので、低い縦画面では横並びにする */
+@media (max-height: 840px) and (max-aspect-ratio: 1/1) {
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto auto; align-content: start; gap: 6px 10px; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .qbar,
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kmeta { grid-column: 1 / -1; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kclue { min-height: 0; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kclue .qimg { height: min(36vh, 300px); }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kans { display: contents; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .lever { grid-column: 2; grid-row: 3; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kbtns { grid-column: 1 / -1; grid-row: 4; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .kfeed { grid-column: 1 / -1; grid-row: 5; min-height: 0; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .lever-pad { width: min(180px, 48vw); }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .lever-k { width: 50px; height: 50px; margin: -25px 0 0 -25px; font-size: 22px; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .lever-c { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  body.ui-clock .kq:has(.qimg):has(.lever-pad) .lever-got { min-height: 22px; font-size: 18px; }
+}
+body.ui-clock .kclue .qimg.with-clue { height: min(24vh, 220px); margin-bottom: 6px; }
